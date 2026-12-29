@@ -1,28 +1,21 @@
 %global api_version 224
 
-%ifarch %{ix86}
-%global _pkg_extra_ldflags "-Wl,-z,notext"
-%endif
-
 Summary:    H.265/HEVC encoder
 Name:       x265
 Version:    4.4
-Release:    1%{?dist}
+Release:    2%{?dist}
 Epoch:      1
 URL:        http://x265.org/
-# source/Lib/TLibCommon - BSD
-# source/Lib/TLibEncoder - BSD
-# everything else - GPLv2+
-License:    GPLv2+ and BSD
+# source/dynamicHDR10/json11 - MIT
+# source/common/x86/x86inc.asm - ISC
+# everything else - GPL-2.0-or-later
+License:    GPL-2.0-or-later AND MIT AND ISC
 
 Source0:    https://github.com/Multicorewareinc/%{name}/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Patch0:     %{name}-high-bit-depth-soname.patch
-Patch1:     %{name}-vmaf.patch
-Patch2:     %{name}-fix-aarch64-build.patch
+Patch1:     %{name}-fix-aarch64-build.patch
 # https://github.com/HandBrake/HandBrake/tree/d565485a636f021ae0807b0fa9ad765feac35bd3
-Patch3:     %{name}-HandBrake.patch
-# vmaf-models installs the models in /usr/share/model
-Patch4:     %{name}-vmaf-model-path.patch
+Patch2:     %{name}-HandBrake.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -30,9 +23,6 @@ BuildRequires:  gcc-c++
 BuildRequires:  nasm >= 2.13
 %endif
 BuildRequires:  numactl-devel
-%ifarch x86_64
-BuildRequires:  libvmaf-devel
-%endif
 
 %description
 The primary objective of x265 is to become the best H.265/HEVC encoder
@@ -43,9 +33,6 @@ This package contains the command line encoder.
 
 %package libs
 Summary:    H.265/HEVC encoder library
-%ifarch x86_64
-Suggests:   vmaf-models
-%endif
 
 %description libs
 The primary objective of x265 is to become the best H.265/HEVC encoder
@@ -68,8 +55,6 @@ This package contains the shared library development files.
 %prep
 %autosetup -p1
 
-sed -i -e 's|libdir=${exec_prefix}/@LIB_INSTALL_DIR@|libdir=@LIB_INSTALL_DIR@|g' source/x265.pc.in
-
 %build
 # High depth libraries (from source/h265.h):
 #   If the requested bitDepth is not supported by the linked libx265, it will
@@ -88,7 +73,6 @@ build() {
   -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
   -DCMAKE_SKIP_RPATH=ON \
   -DENABLE_ALPHA=ON \
-  -DENABLE_ASSEMBLY=ON \
   -DENABLE_HDR10_PLUS=ON \
   -DENABLE_MULTIVIEW=ON \
   -DENABLE_PIC=ON \
@@ -96,10 +80,7 @@ build() {
   -DENABLE_SHARED=ON \
   -DENABLE_TESTS=ON \
   -DGIT_ARCHETYPE="1" \
-%ifarch x86_64
-  -DENABLE_LIBVMAF=ON \
-  -DVMAF_INCLUDE_DIR=%{_includedir}/libvmaf \
-%endif
+  -DLIB_INSTALL_DIR:STRING=%{_lib} \
 %ifarch %{ix86}
   -DENABLE_ASSEMBLY=OFF \
 %endif
@@ -173,6 +154,14 @@ done
 %{_libdir}/pkgconfig/%{name}.pc
 
 %changelog
+* Tue Dec 29 2026 Simone Caronni <negativo17@gmail.com> - 1:4.4-2
+- Disable VMAF. It only measures quality and has no influence on the encoding,
+  the output is identical without it. The score is calculated for every frame
+  but is ignored by FFmpeg and HandBrake, encoding up to 45% slower for nothing.
+  It also makes the x265 command refuse to encode without --recon. The libvmaf
+  filter in FFmpeg can be used to measure quality.
+- Clean up SPEC file.
+
 * Tue Dec 29 2026 Simone Caronni <negativo17@gmail.com> - 1:4.4-1
 - Update to 4.4.
 - Update HandBrake patches to 1.12.0.

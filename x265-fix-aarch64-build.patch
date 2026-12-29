@@ -1,6 +1,6 @@
-diff -Naur x265-4.3.old/source/common/aarch64/asm-primitives.cpp x265-4.3/source/common/aarch64/asm-primitives.cpp
---- x265-4.3.old/source/common/aarch64/asm-primitives.cpp	2026-09-11 12:14:22.136061449 +0200
-+++ x265-4.3/source/common/aarch64/asm-primitives.cpp	2026-09-11 12:14:22.270298879 +0200
+diff -Naur x265-4.4.old/source/common/aarch64/asm-primitives.cpp x265-4.4/source/common/aarch64/asm-primitives.cpp
+--- x265-4.4.old/source/common/aarch64/asm-primitives.cpp	2026-12-29 19:12:23.023119269 +0100
++++ x265-4.4/source/common/aarch64/asm-primitives.cpp	2026-12-29 19:12:23.185885254 +0100
 @@ -31,6 +31,7 @@
  
  extern "C" {

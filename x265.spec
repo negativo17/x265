@@ -1,4 +1,4 @@
-%global api_version 217
+%global api_version 224
 
 %ifarch %{ix86}
 %global _pkg_extra_ldflags "-Wl,-z,notext"
@@ -6,8 +6,8 @@
 
 Summary:    H.265/HEVC encoder
 Name:       x265
-Version:    4.3
-Release:    2%{?dist}
+Version:    4.4
+Release:    1%{?dist}
 Epoch:      1
 URL:        http://x265.org/
 # source/Lib/TLibCommon - BSD
@@ -19,14 +19,10 @@ Source0:    https://github.com/Multicorewareinc/%{name}/archive/%{version}.tar.g
 Patch0:     %{name}-high-bit-depth-soname.patch
 Patch1:     %{name}-vmaf.patch
 Patch2:     %{name}-fix-aarch64-build.patch
-Patch3:     %{name}-gcc15.patch
-# https://github.com/HandBrake/HandBrake/tree/9991ce06aaa275c928509f82ec4e7aac0482279d
-# Except:
-# contrib/x265/A06-Update-version-strings.patch
-# contrib/x265/A08-Fix-inconsistent-bitrate-in-second-pass.patch
-Patch4:     %{name}-HandBrake.patch
+# https://github.com/HandBrake/HandBrake/tree/d565485a636f021ae0807b0fa9ad765feac35bd3
+Patch3:     %{name}-HandBrake.patch
 # vmaf-models installs the models in /usr/share/model
-Patch5:     %{name}-vmaf-model-path.patch
+Patch4:     %{name}-vmaf-model-path.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -177,6 +173,11 @@ done
 %{_libdir}/pkgconfig/%{name}.pc
 
 %changelog
+* Tue Dec 29 2026 Simone Caronni <negativo17@gmail.com> - 1:4.4-1
+- Update to 4.4.
+- Update HandBrake patches to 1.12.0.
+- Drop upstreamed GCC 15 patch.
+
 * Mon Oct 05 2026 Simone Caronni <negativo17@gmail.com> - 1:4.3-2
 - Fix check section and run tests for all bit depths.
 - Look for VMAF models in /usr/share/model and suggest vmaf-models.
